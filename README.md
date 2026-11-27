@@ -10,4 +10,4 @@ Teclas: Intro comprobar · Alt+R repetir desafío · Alt+P pista · Alt+S sonido
 
 El progreso se guarda en el navegador de cada computadora.
 
-Versión 0.2. Sonidos generados con ZzFX de Frank Force (licencia MIT).
+Versión 0.3: laboratorios en el menú Herramientas. Sonidos generados con ZzFX de Frank Force (licencia MIT).

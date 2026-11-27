@@ -110,7 +110,7 @@ h1,h2,h3,h4,.lab,.btn,.desafio,p,legend,label{overflow-wrap:anywhere}
     <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="3" width="46" height="46" rx="13" fill="#fff" opacity=".14"/><circle cx="26" cy="22" r="9" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M26 31v12M20 43h12" stroke="#ffd25e" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="22" r="3" fill="#ffd25e"/></svg>
     <div>
       <h1>Misión Accesible</h1>
-      <p class="lema">Aprende, explora y resuelve · versión 0.2</p>
+      <p class="lema">Aprende, explora y resuelve · versión 0.3</p>
     </div>
   </div>
 </header>
@@ -139,10 +139,18 @@ h1,h2,h3,h4,.lab,.btn,.desafio,p,legend,label{overflow-wrap:anywhere}
 
   <!-- LABORATORIOS -->
   <section id="s-menu" aria-labelledby="t-menu" hidden>
-    <h2 id="t-menu" tabindex="-1">Laboratorios</h2>
+    <h2 id="t-menu" tabindex="-1">Inicio</h2>
     <p id="menu-resumen"></p>
     <div class="fila" id="menu-acciones"></div>
+  </section>
+
+  <!-- HERRAMIENTAS: laboratorios -->
+  <section id="s-herr" aria-labelledby="t-herr" hidden>
+    <h2 id="t-herr" tabindex="-1">Herramientas</h2>
+    <p class="muted">Elige un laboratorio para empezar sus misiones.</p>
+    <h3>Laboratorios</h3>
     <ul class="labs" id="labs"></ul>
+    <div class="fila"><button class="btn sec" type="button" id="b-volver-inicio">Volver al inicio</button></div>
   </section>
 
   <!-- LISTA DE MISIONES -->
@@ -150,7 +158,7 @@ h1,h2,h3,h4,.lab,.btn,.desafio,p,legend,label{overflow-wrap:anywhere}
     <h2 id="t-lab" tabindex="-1"></h2>
     <p id="lab-desc"></p>
     <ol class="lista" id="lab-misiones"></ol>
-    <div class="fila"><button class="btn sec" type="button" id="b-volver-menu">Volver a los laboratorios</button></div>
+    <div class="fila"><button class="btn sec" type="button" id="b-volver-menu">Volver a Herramientas</button></div>
   </section>
 
   <!-- MISIÓN -->
@@ -276,7 +284,7 @@ h1,h2,h3,h4,.lab,.btn,.desafio,p,legend,label{overflow-wrap:anywhere}
   </section>
 </main>
 
-<footer>Misión Accesible 0.2 · Funciona sin conexión · Sonidos creados con ZzFX, de Frank Force (licencia MIT) · Pulsa <kbd>F1</kbd> para ver las teclas</footer>
+<footer>Misión Accesible 0.3 · Funciona sin conexión · Sonidos creados con ZzFX, de Frank Force (licencia MIT) · Pulsa <kbd>F1</kbd> para ver las teclas</footer>
 
 <dialog id="ayuda" aria-labelledby="t-ayuda">
   <h2 id="t-ayuda">Ayuda y teclas</h2>
@@ -570,15 +578,15 @@ function efecto(k){if(!S.config.sonido)return;const a=audio();if(!a)return;const
  for(const[i,f,dt]of FX[k])zz(INST[i](f),t0+dt)}
 
 /* ---------- PANTALLAS ---------- */
-const PANT=['s-inicio','s-menu','s-lab','s-mision','s-progreso','s-docente','s-config'];
+const PANT=['s-inicio','s-menu','s-herr','s-lab','s-mision','s-progreso','s-docente','s-config'];
 function mostrar(id,titulo){PANT.forEach(p=>$(p).hidden=p!==id);document.title=titulo+' – Misión Accesible';const h=$(id).querySelector('h2');h&&h.focus();window.scrollTo(0,0);marcarNav(id)}
 function marcarNav(id){document.querySelectorAll('#nav-lista button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.p===id))}
 function pintarNav(){const est_=E.perfil==='estudiante';
- const items=est_?[['s-menu','Misiones'],['s-progreso','Mi progreso'],['s-config','Configuración'],['ayuda','Ayuda'],['salir','Salir']]
-  :[['s-docente','Panel docente'],['s-menu','Probar misiones'],['s-config','Configuración'],['ayuda','Ayuda'],['salir','Salir']];
+ const items=est_?[['s-menu','Inicio'],['s-progreso','Mi progreso'],['s-herr','Herramientas'],['s-config','Configuración'],['ayuda','Ayuda'],['salir','Salir']]
+  :[['s-docente','Panel docente'],['s-herr','Herramientas'],['s-config','Configuración'],['ayuda','Ayuda'],['salir','Salir']];
  $('nav-lista').innerHTML=items.map(([p,t])=>`<li><button class="btn sec" type="button" data-p="${p}">${t}</button></li>`).join('');$('nav').hidden=false}
 $('nav-lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;
- if(p==='ayuda')abrirAyuda();else if(p==='salir')salir();else if(p==='s-menu')verMenu();else if(p==='s-progreso')verProgreso();else if(p==='s-docente')verDocente();else if(p==='s-config')mostrar('s-config','Configuración')});
+ if(p==='ayuda')abrirAyuda();else if(p==='salir')salir();else if(p==='s-menu')verMenu();else if(p==='s-herr')verHerramientas();else if(p==='s-progreso')verProgreso();else if(p==='s-docente')verDocente();else if(p==='s-config')mostrar('s-config','Configuración')});
 
 /* ---------- INICIO ---------- */
 function pintarNombres(){$('lista-nombres').innerHTML=Object.keys(S.estudiantes).map(n=>`<option value="${esc(n)}">`).join('')}
@@ -601,9 +609,12 @@ function verMenu(saludo){const e=est();
  if(pend.length)acc+=`<button class="btn" type="button" id="b-asig">Misiones de tu docente: ${pend.length} pendiente${pend.length>1?'s':''}</button>`;
  if(e&&siguientePendiente())acc+=`<button class="btn${pend.length?' sec':''}" type="button" id="b-continuar">Continuar con la siguiente misión</button>`;
  $('menu-acciones').innerHTML=acc;
+ mostrar('s-menu','Inicio')}
+/* ---------- HERRAMIENTAS ---------- */
+function verHerramientas(){const e=est();
  $('labs').innerHTML=LABS.map(l=>{const tot=deLab(l.id).length,res=e?resueltas(e,l.id):0;
   return `<li><button class="lab" type="button" data-lab="${l.id}" style="--c:${l.color}"><span class="chip" aria-hidden="true"><svg viewBox="0 0 32 32">${ICON[l.id]}</svg></span><span><b>${esc(l.nombre)}</b><span>${e?`${res} de ${tot} resueltas. `:`${tot} misiones. `}${esc(l.desc)}</span>${e?`<span class="barra" aria-hidden="true"><i style="width:${tot?Math.round(res/tot*100):0}%"></i></span>`:''}</span></button></li>`}).join('');
- mostrar('s-menu','Laboratorios')}
+ mostrar('s-herr','Herramientas')}
 $('labs').addEventListener('click',e=>{const b=e.target.closest('[data-lab]');if(b)verLab(b.dataset.lab)});
 $('menu-acciones').addEventListener('click',e=>{if(e.target.id==='b-asig')verAsignadas();if(e.target.id==='b-continuar'){const s=siguientePendiente();E.lista=deLab(porId(s).lab).map(m=>m.id);E.listaTitulo=labPor(porId(s).lab).nombre;E.listaLab=porId(s).lab;abrirMision(s)}});
 function siguientePendiente(){const p=pendientesAsig();if(p.length)return p[0];const m=todas().find(m=>!reg(m.id).resuelta);return m&&m.id}
@@ -616,7 +627,8 @@ function pintarLista(titulo,desc,ids,lab){E.lista=ids;E.listaTitulo=titulo;E.lis
 function verLab(l){const L=labPor(l);pintarLista(L.nombre,L.desc,deLab(l).map(m=>m.id),l)}
 function verAsignadas(){pintarLista('Misiones de tu docente','Estas misiones te las asignó tu docente.',(S.asignadas[E.nombre]||[]).filter(porId),null)}
 $('lab-misiones').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)abrirMision(b.dataset.m)});
-$('b-volver-menu').addEventListener('click',()=>verMenu());
+$('b-volver-menu').addEventListener('click',()=>verHerramientas());
+$('b-volver-inicio').addEventListener('click',()=>verMenu());
 
 /* ---------- MISIÓN ---------- */
 const DIRS=['norte','este','sur','oeste'],DF=[-1,0,1,0],DC=[0,1,0,-1];
